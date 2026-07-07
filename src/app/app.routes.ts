@@ -9,4 +9,8 @@ export const routes: Routes = [
     path: 'dashboard',
     loadComponent: () => import('./dashboard/dashboard').then((m) => m.Dashboard),
   },
+  {
+    path: 'table-demo',
+    loadComponent: () => import('./table-demo/table-demo').then((m) => m.TableDemo),
+  },
 ];
