@@ -153,4 +153,107 @@
       · Mehrfachsortierung mit <kbd class="rounded border px-1 text-xs">Shift</kbd> + Klick
     </p>
   </div>
+
+  <!-- Edit dialog -->
+  <hlm-dialog [state]="draft() ? 'open' : 'closed'" (stateChanged)="onDialogStateChanged($event)">
+    <hlm-dialog-content *brnDialogContent="let ctx" class="sm:max-w-md">
+      @if (draft(); as person) {
+        <hlm-dialog-header>
+          <h3 hlmDialogTitle>Mitarbeiter bearbeiten</h3>
+          <p hlmDialogDescription>Ändere die Angaben und speichere sie.</p>
+        </hlm-dialog-header>
+
+        <div class="grid gap-4 py-2">
+          <div class="flex flex-col gap-2">
+            <label hlmLabel for="edit-name">Name</label>
+            <input
+              hlmInput
+              id="edit-name"
+              class="w-full"
+              [value]="person.name"
+              (input)="updateDraft('name', $any($event.target).value)"
+            />
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <label hlmLabel for="edit-email">E-Mail</label>
+            <input
+              hlmInput
+              id="edit-email"
+              type="email"
+              class="w-full"
+              [value]="person.email"
+              (input)="updateDraft('email', $any($event.target).value)"
+            />
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="flex flex-col gap-2">
+              <label hlmLabel for="edit-rolle">Rolle</label>
+              <input
+                hlmInput
+                id="edit-rolle"
+                class="w-full"
+                [value]="person.rolle"
+                (input)="updateDraft('rolle', $any($event.target).value)"
+              />
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label hlmLabel for="edit-abteilung">Abteilung</label>
+              <input
+                hlmInput
+                id="edit-abteilung"
+                class="w-full"
+                [value]="person.abteilung"
+                (input)="updateDraft('abteilung', $any($event.target).value)"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <label hlmLabel for="edit-status">Status</label>
+            <hlm-native-select
+              id="edit-status"
+              class="w-full"
+              [value]="person.status"
+              (valueChange)="updateDraft('status', $any($event))"
+            >
+              @for (option of statusOptions; track option) {
+                <option hlmNativeSelectOption [value]="option">{{ option }}</option>
+              }
+            </hlm-native-select>
+          </div>
+
+          <hlm-dialog-footer>
+            <button hlmBtn variant="outline" type="button" (click)="closeDialog()">Abbrechen</button>
+            <button hlmBtn type="button" (click)="saveDialog()">Speichern</button>
+          </hlm-dialog-footer>
+        </div>
+      }
+    </hlm-dialog-content>
+  </hlm-dialog>
+
+  <!-- Delete confirmation dialog -->
+  <hlm-alert-dialog [state]="deleting() ? 'open' : 'closed'" (stateChanged)="onDeleteStateChanged($event)">
+    <hlm-alert-dialog-content *brnAlertDialogContent="let ctx">
+      @if (deleting(); as person) {
+        <hlm-alert-dialog-header>
+          <h3 hlmAlertDialogTitle>Mitarbeiter löschen?</h3>
+          <p hlmAlertDialogDescription>
+            Möchtest du <span class="text-foreground font-medium">{{ person.name }}</span> wirklich löschen?
+            Diese Aktion kann nicht rückgängig gemacht werden.
+          </p>
+        </hlm-alert-dialog-header>
+
+        <hlm-alert-dialog-footer>
+          <button hlmAlertDialogCancel (click)="cancelDelete()">Abbrechen</button>
+          <button hlmAlertDialogAction variant="destructive" (click)="confirmDelete()">Löschen</button>
+        </hlm-alert-dialog-footer>
+      }
+    </hlm-alert-dialog-content>
+  </hlm-alert-dialog>
+
+  <!-- Toast host (p-toast equivalent). Renders notifications triggered via toast(). -->
+  <hlm-toaster position="top-right" richColors />
 </div>

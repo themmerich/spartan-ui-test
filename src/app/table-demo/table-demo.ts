@@ -1,5 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
+import { BrnAlertDialogImports } from '@spartan-ng/brain/alert-dialog';
+import { BrnDialogImports } from '@spartan-ng/brain/dialog';
+import { toast } from '@spartan-ng/brain/sonner';
 import {
   lucideArrowDown,
   lucideArrowUp,
@@ -12,11 +15,16 @@ import {
   lucideSearch,
   lucideTrash2,
 } from '@ng-icons/lucide';
+import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
+import { HlmToasterImports } from '@spartan-ng/helm/sonner';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import {
   type Column,
@@ -70,6 +78,13 @@ const PEOPLE: Person[] = [
     HlmBadgeImports,
     HlmSeparatorImports,
     HlmDropdownMenuImports,
+    HlmDialogImports,
+    BrnDialogImports,
+    HlmAlertDialogImports,
+    BrnAlertDialogImports,
+    HlmLabelImports,
+    HlmNativeSelectImports,
+    HlmToasterImports,
     NgIcon,
   ],
   providers: [
@@ -185,12 +200,79 @@ export class TableDemo {
     // mock: would export the current rows
   }
 
-  protected onEdit(_row: Person): void {
-    // mock: would open an "edit" dialog for the row
+  // ---------------------------------------------------------------------------
+  // Edit dialog
+  // ---------------------------------------------------------------------------
+  protected readonly statusOptions: Person['status'][] = ['Aktiv', 'Eingeladen', 'Inaktiv'];
+
+  /** The row currently being edited (a working copy). `null` when the dialog is closed. */
+  protected readonly draft = signal<Person | null>(null);
+
+  protected onEdit(row: Person): void {
+    // Open the dialog with an editable copy of the row.
+    this.draft.set({ ...row });
   }
 
-  protected onDelete(_row: Person): void {
-    // mock: would delete the row after confirmation
+  protected updateDraft<K extends keyof Person>(key: K, value: Person[K]): void {
+    const current = this.draft();
+    if (current) {
+      this.draft.set({ ...current, [key]: value });
+    }
+  }
+
+  protected closeDialog(): void {
+    this.draft.set(null);
+  }
+
+  protected onDialogStateChanged(state: 'open' | 'closed'): void {
+    // Keep our signal in sync when the dialog is closed via overlay / X / Escape.
+    if (state === 'closed') {
+      this.draft.set(null);
+    }
+  }
+
+  protected saveDialog(): void {
+    // mock: would persist the edited row; here we just close the dialog and notify.
+    const person = this.draft();
+    this.closeDialog();
+    if (person) {
+      toast.success('Änderungen gespeichert', {
+        description: `${person.name} wurde aktualisiert.`,
+      });
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Delete confirmation dialog
+  // ---------------------------------------------------------------------------
+  /** The row pending deletion confirmation. `null` when the dialog is closed. */
+  protected readonly deleting = signal<Person | null>(null);
+
+  protected onDelete(row: Person): void {
+    // Ask for confirmation before deleting.
+    this.deleting.set(row);
+  }
+
+  protected cancelDelete(): void {
+    this.deleting.set(null);
+  }
+
+  protected onDeleteStateChanged(state: 'open' | 'closed'): void {
+    // Keep our signal in sync when the dialog is closed via overlay / Escape / Cancel.
+    if (state === 'closed') {
+      this.deleting.set(null);
+    }
+  }
+
+  protected confirmDelete(): void {
+    // mock: would delete the row; here we just close the dialog and notify.
+    const person = this.deleting();
+    this.deleting.set(null);
+    if (person) {
+      toast.success('Mitarbeiter gelöscht', {
+        description: `${person.name} wurde entfernt.`,
+      });
+    }
   }
 
   private applyUpdater<T>(updater: Updater<T>, previous: T): T {
