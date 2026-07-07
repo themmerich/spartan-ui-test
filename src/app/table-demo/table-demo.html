@@ -1,0 +1,156 @@
+<div class="min-h-dvh bg-background text-foreground">
+  <div class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-8">
+    <!-- Header -->
+    <header class="flex flex-col gap-1">
+      <h1 class="text-xl font-semibold tracking-tight">Mitarbeiter</h1>
+      <p class="text-sm text-muted-foreground">
+        Sortier- und filterbare Tabelle auf Basis von TanStack Table, gestylt mit Spartan UI.
+      </p>
+    </header>
+
+    <hlm-separator />
+
+    <!-- Toolbar -->
+    <div class="flex flex-wrap items-center gap-3">
+      <!-- Left: column toggler -->
+      <div class="flex items-center">
+        <button hlmBtn variant="outline" size="sm" type="button" [hlmDropdownMenuTrigger]="columnMenu">
+          <ng-icon name="lucideColumns3" class="me-1.5" />
+          Spalten
+        </button>
+        <ng-template #columnMenu>
+          <div hlmDropdownMenu class="w-44">
+            @for (column of table.getAllLeafColumns(); track column.id) {
+              @if (column.getCanHide()) {
+                <button
+                  hlmDropdownMenuCheckbox
+                  type="button"
+                  [checked]="column.getIsVisible()"
+                  (triggered)="column.toggleVisibility()"
+                >
+                  <hlm-dropdown-menu-checkbox-indicator />
+                  {{ columnLabel(column) }}
+                </button>
+              }
+            }
+          </div>
+        </ng-template>
+      </div>
+
+      <!-- Center: global search -->
+      <div class="relative mx-auto w-full max-w-sm flex-1">
+        <span class="text-muted-foreground pointer-events-none absolute inset-y-0 start-2.5 flex items-center">
+          <ng-icon name="lucideSearch" class="text-base" />
+        </span>
+        <input
+          hlmInput
+          type="text"
+          class="w-full ps-9"
+          placeholder="Tabelle durchsuchen …"
+          aria-label="Tabelle durchsuchen"
+          [value]="globalFilter()"
+          (input)="onGlobalFilter($event)"
+        />
+      </div>
+
+      <!-- Right: mock actions -->
+      <div class="flex items-center gap-2">
+        <button hlmBtn size="sm" type="button" (click)="onNew()">
+          <ng-icon name="lucidePlus" class="me-1.5" />
+          Neu
+        </button>
+        <button hlmBtn variant="outline" size="sm" type="button" (click)="onExport()">
+          <ng-icon name="lucideDownload" class="me-1.5" />
+          Export
+        </button>
+        <button hlmBtn variant="ghost" size="sm" type="button" [disabled]="!hasActiveFilters()" (click)="clearFilters()">
+          <ng-icon name="lucideFilterX" class="me-1.5" />
+          Filter löschen
+        </button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div hlmTableContainer>
+      <table hlmTable class="w-full">
+        <thead hlmTHead>
+          <tr hlmTr>
+            @for (header of table.getHeaderGroups()[0].headers; track header.id) {
+              <th hlmTh [attr.aria-sort]="ariaSort(header.column)">
+                @if (header.column.getCanSort()) {
+                  <button
+                    type="button"
+                    class="hover:bg-muted/50 focus-visible:ring-ring -ms-2 inline-flex h-8 items-center gap-1 rounded-md px-2 font-medium transition-colors outline-none focus-visible:ring-2"
+                    (click)="header.column.toggleSorting(undefined, $event.shiftKey)"
+                  >
+                    {{ columnLabel(header.column) }}
+                    <ng-icon [name]="sortIcon(header.column)" class="text-muted-foreground text-xs" />
+                  </button>
+                } @else {
+                  {{ columnLabel(header.column) }}
+                }
+              </th>
+            }
+            <th hlmTh class="text-end">Aktion</th>
+          </tr>
+        </thead>
+
+        <tbody hlmTBody>
+          @for (row of table.getRowModel().rows; track row.id) {
+            <tr hlmTr>
+              @for (cell of row.getVisibleCells(); track cell.id) {
+                <td hlmTd>
+                  @switch (cell.column.id) {
+                    @case ('status') {
+                      <span hlmBadge [variant]="badgeVariant($any(cell.getValue()))">{{ cell.getValue() }}</span>
+                    }
+                    @default {
+                      {{ cell.getValue() }}
+                    }
+                  }
+                </td>
+              }
+              <td hlmTd class="whitespace-nowrap text-end [&>button]:ms-1">
+                <button
+                  hlmBtn
+                  variant="ghost"
+                  size="icon-sm"
+                  type="button"
+                  aria-label="Bearbeiten"
+                  (click)="onEdit(row.original)"
+                >
+                  <ng-icon name="lucidePencil" />
+                </button>
+                <button
+                  hlmBtn
+                  variant="ghost"
+                  size="icon-sm"
+                  type="button"
+                  aria-label="Löschen"
+                  (click)="onDelete(row.original)"
+                >
+                  <ng-icon name="lucideTrash2" />
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr hlmTr>
+              <td
+                hlmTd
+                [attr.colspan]="table.getVisibleLeafColumns().length + 1"
+                class="text-muted-foreground h-24 text-center"
+              >
+                Keine Ergebnisse.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="text-sm text-muted-foreground">
+      {{ table.getFilteredRowModel().rows.length }} von {{ table.getCoreRowModel().rows.length }} Einträgen
+      · Mehrfachsortierung mit <kbd class="rounded border px-1 text-xs">Shift</kbd> + Klick
+    </p>
+  </div>
+</div>

@@ -9,6 +9,19 @@
 @import 'quill/dist/quill.snow.css';
 /* You can add global styles to this file, and also import other style files */
 
+/*
+ * The Spartan Tailwind preset emits the border-radius scale (`--radius-sm/md/lg/…`)
+ * on `:root, :host` as `calc(var(--radius) * …)`. Those calcs are evaluated at
+ * `:root` (the `<html>` element), so `--radius` must be visible there — otherwise
+ * the whole scale becomes invalid and radius utilities that read it (e.g. the small
+ * button size `rounded-[min(var(--radius-md),12px)]`) collapse to `0px`.
+ * The theme tokens below live on `.theme-stone` (on `<body>`), so we additionally
+ * expose `--radius` at `:root`. It is theme-independent (same in light and dark).
+ */
+:root {
+  --radius: 0.625rem;
+}
+
 :root .theme-stone {
   color-scheme: light;
 
