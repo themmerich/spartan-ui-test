@@ -30,6 +30,7 @@
       "@spartan-ng/helm/combobox": ["./src/libs/ui/combobox/src/index.ts"],
       "@spartan-ng/helm/command": ["./src/libs/ui/command/src/index.ts"],
       "@spartan-ng/helm/context-menu": ["./src/libs/ui/context-menu/src/index.ts"],
+      "@spartan-ng/helm/data-table": ["./src/libs/ui/data-table/src/index.ts"],
       "@spartan-ng/helm/date-picker": ["./src/libs/ui/date-picker/src/index.ts"],
       "@spartan-ng/helm/dialog": ["./src/libs/ui/dialog/src/index.ts"],
       "@spartan-ng/helm/drawer": ["./src/libs/ui/drawer/src/index.ts"],
