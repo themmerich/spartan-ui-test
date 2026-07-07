@@ -1,39 +1,8 @@
-.text-green-500 {
-    color: green;
-}
-.text-red-500 {
-    color: red;
-}
-.btn-space {
-    margin-left: 10px;
-}
-.w-full {
-    width: 100%;
-}
-.group-header {
-    background-color: var(--p-button-primary-background);
-}
-.btn-text {
-    color: black;
-}
-:host ::ng-deep .p-multiselect-option:not(.p-multiselect-option-selected):not(.p-disabled).p-focus {
-    background: #6f8faf;
-}
-:host ::ng-deep .p-multiselect:not(.p-disabled).p-focus {
-    border-color: black;
-    border-width: 2px;
-}
-:host ::ng-deep .p-inputtext:enabled:focus {
-    border-color: black;
-}
-
-:host ::ng-deep #p-table .p-datatable-thead > tr > th,
-:host ::ng-deep #p-table .p-datatable-tbody > tr > td {
-    &.reorder-col {
-        white-space: normal;
-        width: 40px !important;
-        max-width: 40px !important;
-        min-width: 40px !important;
-        text-align: center;
-    }
-}
+/*
+ * Styling is now handled by Spartan `hlm*` table directives and Tailwind
+ * utilities in the template. The former PrimeNG `::ng-deep` overrides
+ * (p-multiselect, p-inputtext, reorder-col, group-header) are obsolete.
+ *
+ * The boolean-cell colour utilities (text-green-500 / text-red-500) used by
+ * table-cell are provided globally by Tailwind, so no local rules are needed.
+ */
