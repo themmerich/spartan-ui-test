@@ -170,9 +170,15 @@
               hlmInput
               id="edit-name"
               class="w-full"
+              required
+              [attr.aria-invalid]="nameInvalid() ? 'true' : null"
+              [attr.aria-describedby]="nameInvalid() ? 'edit-name-error' : null"
               [value]="person.name"
               (input)="updateDraft('name', $any($event.target).value)"
             />
+            @if (nameInvalid()) {
+              <p id="edit-name-error" class="text-destructive text-xs">Name ist erforderlich.</p>
+            }
           </div>
 
           <div class="flex flex-col gap-2">
@@ -182,9 +188,15 @@
               id="edit-email"
               type="email"
               class="w-full"
+              required
+              [attr.aria-invalid]="emailInvalid() ? 'true' : null"
+              [attr.aria-describedby]="emailInvalid() ? 'edit-email-error' : null"
               [value]="person.email"
               (input)="updateDraft('email', $any($event.target).value)"
             />
+            @if (emailInvalid()) {
+              <p id="edit-email-error" class="text-destructive text-xs">E-Mail ist erforderlich.</p>
+            }
           </div>
 
           <div class="grid gap-4 sm:grid-cols-2">
@@ -227,7 +239,7 @@
 
           <hlm-dialog-footer>
             <button hlmBtn variant="outline" type="button" (click)="closeDialog()">Abbrechen</button>
-            <button hlmBtn type="button" (click)="saveDialog()">Speichern</button>
+            <button hlmBtn type="button" [disabled]="editFormInvalid()" (click)="saveDialog()">Speichern</button>
           </hlm-dialog-footer>
         </div>
       }

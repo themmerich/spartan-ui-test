@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { BrnAlertDialogImports } from '@spartan-ng/brain/alert-dialog';
 import { BrnDialogImports } from '@spartan-ng/brain/dialog';
@@ -208,6 +208,11 @@ export class TableDemo {
   /** The row currently being edited (a working copy). `null` when the dialog is closed. */
   protected readonly draft = signal<Person | null>(null);
 
+  /** Required-field validation for the edit dialog (empty = invalid). */
+  protected readonly nameInvalid = computed(() => (this.draft()?.name ?? '').trim().length === 0);
+  protected readonly emailInvalid = computed(() => (this.draft()?.email ?? '').trim().length === 0);
+  protected readonly editFormInvalid = computed(() => this.nameInvalid() || this.emailInvalid());
+
   protected onEdit(row: Person): void {
     // Open the dialog with an editable copy of the row.
     this.draft.set({ ...row });
@@ -232,6 +237,10 @@ export class TableDemo {
   }
 
   protected saveDialog(): void {
+    // Guard: required fields must be filled (Save is also disabled in this case).
+    if (this.editFormInvalid()) {
+      return;
+    }
     // mock: would persist the edited row; here we just close the dialog and notify.
     const person = this.draft();
     this.closeDialog();
