@@ -13,4 +13,8 @@ export const routes: Routes = [
     path: 'table-demo',
     loadComponent: () => import('./table-demo/table-demo').then((m) => m.TableDemo),
   },
+  {
+    path: 'modern-table',
+    loadComponent: () => import('./modern-table/modern-table').then((m) => m.ModernTable),
+  },
 ];
