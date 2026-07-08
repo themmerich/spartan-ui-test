@@ -1,0 +1,68 @@
+name: Deploy to GitHub Pages
+
+on:
+  # Deploy on every push to the default branch
+  push:
+    branches: [main]
+  # Allow manual runs from the Actions tab
+  workflow_dispatch:
+
+# Permissions required by the GitHub Pages deployment actions
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one Pages deployment at a time; don't cancel an in-progress one
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # base-href must match the project-site path: https://<user>.github.io/<repo>/
+      - name: Build
+        run: npm run build -- --configuration production --base-href /spartan-ui-test/
+
+      # GitHub Pages has no SPA fallback, so serve the app for unknown deep links
+      # by reusing index.html as 404.html. .nojekyll disables Jekyll processing.
+      - name: Prepare SPA fallback
+        run: |
+          cp dist/spartan-ui-test/browser/index.html dist/spartan-ui-test/browser/404.html
+          touch dist/spartan-ui-test/browser/.nojekyll
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          # Enable Pages (source: GitHub Actions) on first run if not already enabled
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/spartan-ui-test/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
